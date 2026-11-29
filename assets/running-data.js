@@ -17,7 +17,7 @@ window.RUNNING_DATA = {
       race: "USA Women's Half Marathon",
       location: "Islamorada, FL",
       date: "2027-02-06",
-      notes: "Pacer",
+      notes: '1:50 pacer with <a href="https://onpacerace.com/" target="_blank" rel="noopener">On Pace Race</a>',
       url: "https://www.usawomensracefl.com/race-info"
     },
     {
