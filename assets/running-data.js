@@ -20,6 +20,14 @@ window.RUNNING_DATA = {
       url: "https://runsra.org/california-international-marathon/"
     },
     {
+      distance: "13.1M",
+      race: "USA Women's Half Marathon",
+      location: "Islamorada, FL",
+      date: "2027-02-06",
+      notes: "Pacer",
+      url: "https://www.usawomensracefl.com/race-info"
+    },
+    {
       distance: "52.4M",
       race: "San Francisco Ultramarathon",
       location: "San Francisco, CA",
