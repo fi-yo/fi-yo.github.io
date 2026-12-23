@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrices Are Verbs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111111; --paper:#ffffff; --hair:#e6e6e6; --mute:#888888; --soft:#555555;
+    --cobalt:#1d4ed8; --verm:#c2410c; --emerald:#0f766e; --crimson:#dc2626;
+    --serif:"STIX Two Text","EB Garamond","Times New Roman",serif;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif)}
+  body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #app{display:flex;flex-direction:column;gap:14px;padding:14px 24px}
+  header{display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:15px}
+  h1,.sub{position:relative;top:4px}
+  .bar{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .toprow{display:flex;gap:10px;align-items:stretch}
+  #hint{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;background:#fff;
+    color:var(--soft);border:1px dashed #9a9a9a;cursor:pointer}
+  #hint:hover{color:var(--ink);border-color:var(--ink)}
+  #hint.on{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+  .seg{display:flex;border:1px solid var(--ink)}
+  .seg button{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;background:#fff;
+    color:var(--ink);border:0;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--ink)}
+  .seg button:hover{background:#f3f3f3}
+  .seg button.on{background:var(--ink);color:#fff}
+  #hint[disabled]{opacity:.4;cursor:default;pointer-events:none}
+  nav[hidden],#sprintInfo[hidden],.stats[hidden]{display:none}
+  #sprintInfo{height:24px;display:flex;align-items:center;font-family:var(--mono);font-size:11px;color:var(--soft)}
+  #spTime.low{color:var(--crimson)}
+  #msg.good{color:var(--emerald)}
+  .ov .seg{display:inline-flex;margin-bottom:10px}
+  .ov .best{font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-bottom:12px}
+  .ov .res{max-width:300px;margin-left:auto;margin-right:auto}
+  #tiers{display:flex;border:1px solid var(--ink)}
+  #tiers button{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;background:#fff;
+    color:var(--ink);border:0;cursor:pointer}
+  #tiers button+button{border-left:1px solid var(--ink)}
+  #tiers button:hover{background:#f3f3f3}
+  #tiers button.on{background:var(--ink);color:#fff}
+  h1{font-size:25px;font-weight:600;margin:0;letter-spacing:.005em}
+  .sub{font-size:17px;color:var(--soft);font-style:italic}
+  nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+  nav button{font-family:var(--mono);font-size:11px;min-width:25px;height:24px;padding:0 5px;background:#fff;color:var(--ink);
+    border:1px solid #cfcfcf;cursor:pointer;position:relative}
+  nav button:hover{border-color:var(--ink)}
+  nav button.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
+  nav button.done::after{content:"";position:absolute;left:50%;bottom:-6px;width:3px;height:3px;margin-left:-2px;border-radius:50%;
+    border:1px solid var(--emerald);background:#fff}
+  nav button.best::after{background:var(--emerald)}
+  nav button.nd::after{content:"\2713";position:absolute;left:0;right:0;bottom:-13px;width:auto;height:auto;margin:0;border:0;border-radius:0;
+    background:none;font-family:var(--serif);font-size:10px;line-height:1;text-align:center;color:#8dbdb8}
+  nav button.nd.best::after{color:var(--emerald);font-weight:600}
+  nav .sep{width:1px;height:16px;background:#cfcfcf;margin:0 5px}
+  main{display:flex;gap:30px;align-items:flex-start}
+  .left{display:flex;flex-direction:column;gap:10px}
+  #boardWrap{position:relative;border:1px solid var(--ink);line-height:0}
+  #boardWrap.shake{animation:shake .32s linear}
+  @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-6px)}35%{transform:translateX(5px)}
+    55%{transform:translateX(-4px)}75%{transform:translateX(3px)}90%{transform:translateX(-1px)}}
+  canvas{display:block}
+  #strip{border:1px solid var(--ink);padding:6px 12px;min-height:56px;display:flex;align-items:center;gap:9px;font-size:17px;
+    white-space:nowrap;overflow:hidden}
+  #strip .lab{font-family:var(--mono);font-size:9.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.12em;margin-right:4px}
+  #strip .prod{font-style:italic;letter-spacing:.14em}
+  #strip .eq{color:var(--soft)}
+  #strip .now{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--soft)}
+  .mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 10px;padding:1px 8px;position:relative;text-align:center;
+    vertical-align:middle;line-height:1.18;font-family:var(--serif);font-variant-numeric:lining-nums}
+  .mat.col{grid-template-columns:auto}
+  .mat::before,.mat::after{content:"";position:absolute;top:0;bottom:0;width:4px;border:1px solid var(--ink)}
+  .mat::before{left:0;border-right:0}
+  .mat::after{right:0;border-left:0}
+  .mat .c2{color:var(--cobalt)}
+  .mat .e1{color:var(--cobalt)}
+  .mat .e2{color:var(--verm)}
+  sub{font-size:.62em;font-style:normal;line-height:0}
+  .right{width:420px;display:flex;flex-direction:column;gap:12px}
+  .lvl .num{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .lvl h2{font-size:21px;font-weight:600;margin:1px 0 3px}
+  .lvl p{margin:0;font-size:15px;line-height:1.35;color:#333;min-height:40px}
+  .stats{display:flex;border:1px solid var(--ink)}
+  .stats>div{flex:1;padding:6px 10px;border-right:1px solid var(--hair)}
+  .stats>div:last-child{border-right:0}
+  .stats .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  .stats .n{font-size:22px;line-height:1.1;font-variant-numeric:lining-nums}
+  #faults.bad{color:var(--crimson)}
+  #cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .card{position:relative;background:#fff;border:1px solid var(--ink);padding:17px 4px 5px;cursor:pointer;color:var(--ink);
+    font-family:var(--serif);display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .08s}
+  .card:hover{background:#fafafa;transform:translateY(-1px)}
+  .card:active{transform:translateY(0)}
+  .card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .card.fault{border-color:var(--crimson)}
+  .card[disabled]{cursor:default;opacity:.45;transform:none}
+  .card .key{position:absolute;top:4px;left:6px;font-family:var(--mono);font-size:9.5px;color:var(--mute);border:1px solid #d4d4d4;
+    padding:0 4px;line-height:13px}
+  .card .nm{position:absolute;top:1px;right:7px;font-style:italic;font-size:16px}
+  .card .row{display:flex;align-items:center;gap:5px}
+  .card .mat{font-size:17px}
+  .card.noicon{padding:22px 4px 9px;gap:6px}
+  .card.noicon .mat{font-size:24px;gap:0 14px}
+  .card .det{font-family:var(--mono);font-size:9.5px;color:var(--mute)}
+  .ctl{display:flex;gap:8px;align-items:center}
+  .btn{font-family:var(--serif);font-size:15px;background:#fff;color:var(--ink);border:1px solid var(--ink);padding:4px 13px;cursor:pointer}
+  .btn:hover{background:var(--ink);color:#fff}
+  .btn kbd,.ov kbd{font-family:var(--mono);font-size:10px;color:var(--mute);margin-left:5px}
+  .btn:hover kbd{color:#ccc}
+  #msg{font-size:14px;font-style:italic;color:var(--soft);margin-left:4px;line-height:1.2}
+  #msg.bad{color:var(--crimson)}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);border-top:1px solid var(--hair);padding-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend svg{display:block}
+  #icons{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mute);background:none;border:0;border-bottom:1px dotted #bbb;cursor:pointer;padding:0 0 1px}
+  #icons:hover{color:var(--ink)}
+  #icons[hidden]{display:none}
+  #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.72);line-height:1.3}
+  #overlay.on{display:flex}
+  .ov{background:#fff;border:1px solid var(--ink);padding:18px 30px 16px;text-align:center;min-width:270px}
+  .ov .num{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .ov h3{font-size:25px;font-weight:600;margin:2px 0 6px}
+  .ov .res{font-size:16px;margin-bottom:9px}
+  .ov .badge{display:inline-block;border:1px solid var(--emerald);color:var(--emerald);font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;margin-bottom:11px}
+  .ov .badge{margin-left:3px;margin-right:3px}
+  .ov .badge.no{border-color:#cfcfcf;color:var(--mute)}
+  .ov .ctl{justify-content:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Matrices Are Verbs</h1>
+    <span class="sub">v ↦ Mv</span>
+    <div class="bar">
+      <div class="toprow">
+      <div id="games" class="seg" role="group" aria-label="Game mode">
+        <button data-game="path" class="on" title="Untimed: tutorial, levels and endless puzzles, scored against the optimal move count">Optimal Path</button>
+        <button data-game="sprint" title="Against the clock: clear as many generated puzzles as you can">Timed Sprint</button>
+      </div>
+      <button id="hint" aria-pressed="false" title="Hover or focus a card to preview where it lands">Hint: off</button>
+      <div id="tiers" role="group" aria-label="Mode">
+        <button data-mode="wd" title="Cards show the unit-square diagram beside the matrix">With Diagrams</button>
+        <button data-mode="nd" title="Cards show the matrix numbers only">Without Diagrams</button>
+      </div>
+      </div>
+      <nav id="nav" aria-label="Levels"></nav>
+      <div id="sprintInfo" hidden></div>
+    </div>
+  </header>
+  <main>
+    <section class="left">
+      <div id="boardWrap">
+        <canvas id="board"></canvas>
+        <div id="overlay"></div>
+      </div>
+      <div id="strip"></div>
+    </section>
+    <section class="right">
+      <div class="lvl">
+        <div class="num" id="lvlNum"></div>
+        <h2 id="lvlName"></h2>
+        <p id="lvlBlurb"></p>
+      </div>
+      <div class="stats" id="sprintStats" hidden>
+        <div><div class="k">Time</div><div class="n" id="spTime">60</div></div>
+        <div><div class="k">Cleared</div><div class="n" id="spCleared">0</div></div>
+        <div><div class="k">Optimal</div><div class="n" id="spOptimal">0</div></div>
+        <div><div class="k">Streak</div><div class="n" id="spStreak">0</div></div>
+      </div>
+      <div class="stats">
+        <div><div class="k">Moves</div><div class="n" id="moves">0</div></div>
+        <div><div class="k">Optimal</div><div class="n" id="optimal">0</div></div>
+        <div><div class="k">Faults</div><div class="n" id="faults">0</div></div>
+      </div>
+      <div id="cards"></div>
+      <div class="ctl">
+        <button class="btn" id="undo">Undo<kbd>Z</kbd></button>
+        <button class="btn" id="reset">Reset<kbd>R</kbd></button>
+        <span id="msg"></span>
+      </div>
+      <div class="legend">
+        <span><svg width="22" height="10"><line x1="1" y1="5" x2="14" y2="5" stroke="#111" stroke-width="2"/><path d="M21 5 L13 1.5 L13 8.5Z" fill="#111"/></svg>vector</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="none" stroke="#0f766e" stroke-width="1.3"/><circle cx="7" cy="7" r="3" fill="none" stroke="#0f766e" stroke-width="1.3"/></svg>target</span>
+        <span><svg width="14" height="14"><defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#dc2626" stroke-width="1"/></pattern></defs><rect x=".5" y=".5" width="13" height="13" fill="url(#h)" stroke="#dc2626"/></svg>forbidden</span>
+        <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="#888" stroke-dasharray="1.5 3"/><circle cx="11" cy="5" r="2.5" fill="#fff" stroke="#888"/></svg>trail</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/*CORE-START*/
+// ---------- pure game logic (no DOM): matrices, levels, BFS, endless generator ----------
+// A matrix is [a, b, c, d] meaning rows (a b) and (c d).
+const MATS = {
+  S2:[2,0,0,2],  R:[0,-1,1,0],  Rc:[0,1,-1,0], N:[-1,0,0,-1],
+  Fx:[1,0,0,-1], Fy:[-1,0,0,1], Fd:[0,1,1,0],  Fa:[0,-1,-1,0],
+  Hx:[1,1,0,1],  Hxm:[1,-1,0,1], Hy:[1,0,1,1], Hym:[1,0,-1,1],
+  Dx:[2,0,0,1],  Dy:[1,0,0,2],  S3:[3,0,0,3], Dx3:[3,0,0,1], Dy3:[1,0,0,3],
+  Hx2:[1,2,0,1], Hy2:[1,0,2,1],
+  Px:[1,0,0,0],  Py:[0,0,0,1],  Q:[1,0,1,0],   Pd:[1,1,1,1]
+};
+const LIM = 5;
+// Tutorial: one family of verbs per round, two or three cards, learn by trying.
+const TUTORIAL = [
+  { name:"Stretch", blurb:"Each card is a verb. Play one and watch the unit arrows: blue <i>e</i><sub>1</sub> lands on column 1, orange <i>e</i><sub>2</sub> on column 2.",
+    v:[[1,1]], t:[[4,2]], deck:["Dx","Dy"], obs:[], par:3 },
+  { name:"Flip", blurb:"Where does a minus sign send its basis arrow? And what happens when the 1s sit off the diagonal?",
+    v:[[2,1]], t:[[-1,2]], deck:["Fy","Fx","Fd"], obs:[], par:2 },
+  { name:"Turn", blurb:"Both arrows swing a quarter-turn. Read the columns to tell which way before you play the card.",
+    v:[[1,2]], t:[[-4,2]], deck:["R","Rc","S2"], obs:[], par:2 },
+  { name:"Slide", blurb:"One arrow stays put while the other leans over. Which column moved, and which coordinate did it change?",
+    v:[[1,1]], t:[[2,3]], deck:["Hx","Hy"], obs:[], par:2 },
+  { name:"Flatten", blurb:"A column of zeros sends its arrow to the origin, and that whole direction is gone for good.",
+    v:[[1,2]], t:[[4,0]], deck:["Px","Py","Dx"], obs:[], par:3 }
+];
+const MAIN = [
+  { name:"Scale and turn", blurb:"Two cards scale, by different amounts; one makes a quarter-turn. Read the columns before you play.",
+    v:[[1,1]], t:[[-3,3]], deck:["S2","S3","R"], obs:[], par:2 },
+  { name:"Mirrors", blurb:"Reflect across the <i>x</i>-axis or across <i>y</i> = <i>x</i>. Two mirrors in a row make a rotation.",
+    v:[[2,1]], t:[[2,-4]], deck:["Fx","Fd","S2"], obs:[], par:3 },
+  { name:"Order matters", blurb:"Two shears that differ in one entry, and a stretch. <i>AB</i> and <i>BA</i> are different verbs.",
+    v:[[1,1]], t:[[5,2]], deck:["Hx","Hx2","Dy"], obs:[], par:2 },
+  { name:"Shear, turn, shear", blurb:"Shears slide a point along a line. How far depends on one entry and on what you did before.",
+    v:[[1,0]], t:[[-1,3]], deck:["Hx","Hx2","R","Hy"], obs:[], par:3 },
+  { name:"The long way round", blurb:"Scaling straight there is forbidden, whichever factor you pick. Go around.",
+    v:[[1,1]], t:[[4,4]], deck:["S2","S3","R","Fx"], obs:[[2,2,3,3]], par:4 },
+  { name:"A narrow landing", blurb:"The target sits beside a forbidden strip. One shear adds <i>x</i> to <i>y</i> once, the other twice.",
+    v:[[2,1]], t:[[-3,4]], deck:["Hy","Hy2","Rc","Fy","S2"], obs:[[-2,3,-2,5]], par:4 },
+  { name:"Flatten", blurb:"A matrix with det = 0 collapses the plane onto a line. Collapse from the right place and you snap onto the target.",
+    v:[[2,1]], t:[[-4,4]], deck:["Q","Hx","Hx2","Fy"], obs:[[-3,3,-3,3]], par:3 },
+  { name:"Point of no return", blurb:"Once <i>y</i> is flattened away, nothing in this deck brings it back. Flatten too early and you are stuck.",
+    v:[[1,2]], t:[[-3,0]], deck:["Px","Hx","Hx2","Dx","Fy"], obs:[[-2,0,-2,0]], par:3 },
+  { name:"Two at once", blurb:"A matrix acts on the whole plane. Move <i>v</i><sub>1</sub> and <i>v</i><sub>2</sub> onto their targets together.",
+    v:[[1,0],[0,1]], t:[[2,1],[1,1]], deck:["Hx","Hx2","R","Fx"], obs:[[3,1,3,2],[1,2,1,2]], par:3 },
+  { name:"Orientation", blurb:"The dashed target parallelogram has twice the area and is flipped over: det = −2.",
+    v:[[1,0],[0,1]], t:[[0,2],[1,2]], deck:["Hx","Hy","Hy2","Fd","Dx","Dx3"], obs:[[2,2,2,3],[0,3,1,3]], par:3 },
+  { name:"Mastery I", blurb:"Two shears, a slanted shear, a turn, a mirror and a tempting projection. The target is boxed in.",
+    v:[[1,2]], t:[[5,4]], deck:["Hx","Hx2","Hym","R","Fd","Px"], obs:[[4,3,5,3],[5,5,5,5]], par:4 },
+  { name:"Mastery II", blurb:"Six verbs and a target wedged into a corner. Every entry counts.",
+    v:[[1,1]], t:[[-5,3]], deck:["Hx","Hx2","Hy","Rc","Fy","S2"], obs:[[-5,2,-4,2],[-4,3,-4,4]], par:4 }
+];
+TUTORIAL.forEach(l => { l.tut = true; });
+const NT = TUTORIAL.length;
+const LEVELS = TUTORIAL.concat(MAIN);
+const ENDLESS_POOL = ["S2","S3","R","Rc","N","Fx","Fy","Fd","Fa","Hx","Hx2","Hxm","Hy","Hy2","Hym","Dx","Dx3","Dy","Dy3","Px","Py","Q","Pd"];
+
+function apply(m, v){ return [m[0]*v[0]+m[1]*v[1], m[2]*v[0]+m[3]*v[1]]; }
+function mul(A, B){ return [A[0]*B[0]+A[1]*B[2], A[0]*B[1]+A[1]*B[3], A[2]*B[0]+A[3]*B[2], A[2]*B[1]+A[3]*B[3]]; }
+function det(m){ return m[0]*m[3]-m[1]*m[2]; }
+function inObstacle(p, obs){ return obs.some(o => p[0]>=o[0] && p[0]<=o[2] && p[1]>=o[1] && p[1]<=o[3]); }
+function offPage(p){ return Math.abs(p[0])>LIM || Math.abs(p[1])>LIM; }
+function stateKey(vs){ return vs.map(p => p[0]+","+p[1]).join("|"); }
+
+// Exact minimum number of cards from `from` to the level's targets (breadth-first search).
+// Returns {opt, path} with path as deck indices, or null if unreachable.
+function solve(level, from){
+  const start = from || level.v, goal = stateKey(level.t);
+  if (stateKey(start) === goal) return { opt:0, path:[] };
+  const seen = new Map([[stateKey(start), null]]);
+  let frontier = [start], depth = 0;
+  while (frontier.length){
+    depth++;
+    const next = [];
+    for (const s of frontier){
+      const ks = stateKey(s);
+      for (let i=0; i<level.deck.length; i++){
+        const m = MATS[level.deck[i]];
+        const n = s.map(p => apply(m, p));
+        if (n.some(p => offPage(p) || inObstacle(p, level.obs))) continue;
+        const kn = stateKey(n);
+        if (seen.has(kn)) continue;
+        seen.set(kn, [ks, i]);
+        if (kn === goal){
+          const path = []; let k = kn;
+          while (seen.get(k)){ const [pk, ci] = seen.get(k); path.unshift(ci); k = pk; }
+          return { opt:depth, path };
+        }
+        next.push(n);
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+
+// Smooth path from I (t=0) to M (t=1): M = R(θ)·S with S symmetric, so we turn by θ·t
+// and blend I → S. A half-turn rotates instead of collapsing through the origin; a
+// reflection folds flat through its mirror line; a singular matrix flattens onto its image.
+function interp(M, t){
+  const [a,b,c,d] = M;
+  let th = (Math.abs(c-b)<1e-12 && Math.abs(a+d)<1e-12) ? 0 : Math.atan2(c-b, a+d);
+  let co = Math.cos(th), si = Math.sin(th);
+  let S = [co*a+si*c, co*b+si*d, -si*a+co*c, -si*b+co*d];
+  if (det(M) < 0 && Math.abs(th) > Math.PI/2 + 1e-9){ th -= Math.sign(th)*Math.PI; S = S.map(x => -x); }
+  const T = [1+(S[0]-1)*t, S[1]*t, S[2]*t, 1+(S[3]-1)*t];
+  co = Math.cos(th*t); si = Math.sin(th*t);
+  return mul([co,-si,si,co], T);
+}
+
+// Endless mode: walk 2–4 cards from a clean start, keep every point on the page,
+// add obstacles that do not touch the walked route, then compute the true optimum.
+function genEndless(rnd){
+  rnd = rnd || Math.random;
+  const ri = n => Math.floor(rnd()*n);
+  for (let guard=0; guard<5000; guard++){
+    const pool = ENDLESS_POOL.slice(), deck = [];
+    const size = 4 + ri(2);
+    let singular = 0;
+    while (deck.length < size){
+      const k = pool.splice(ri(pool.length), 1)[0];
+      if (det(MATS[k]) === 0){ if (singular) continue; singular++; }
+      deck.push(k);
+    }
+    const v = [ri(7)-3, ri(7)-3];
+    if (v[0]===0 && v[1]===0) continue;
+    const steps = 2 + ri(3);
+    const pts = [v]; let p = v, ok = true;
+    for (let s=0; s<steps && ok; s++){
+      let moved = false;
+      for (let tries=0; tries<12 && !moved; tries++){
+        const q = apply(MATS[deck[ri(deck.length)]], p);
+        if (offPage(q) || (q[0]===0 && q[1]===0)) continue;
+        if (pts.some(r => r[0]===q[0] && r[1]===q[1])) continue;
+        p = q; pts.push(q); moved = true;
+      }
+      ok = moved;
+    }
+    if (!ok) continue;
+    const level = { name:"Endless", blurb:"A generated puzzle. The optimum is computed by exhaustive search.",
+                    v:[v], t:[p], deck, obs:[], endless:true };
+    const free = solve(level);
+    if (!free || free.opt < 2) continue;
+    // candidate obstacle cells: points other short routes pass through
+    const cand = []; let frontier = [v]; const seen = new Set([stateKey([v])]);
+    for (let dpt=0; dpt<steps; dpt++){
+      const nx = [];
+      for (const s of frontier) for (const k of deck){
+        const q = apply(MATS[k], s), kq = stateKey([q]);
+        if (offPage(q) || seen.has(kq)) continue;
+        seen.add(kq); nx.push(q);
+        if ((q[0]||q[1]) && !pts.some(r => r[0]===q[0] && r[1]===q[1])) cand.push(q);
+      }
+      frontier = nx;
+    }
+    const want = ri(3);
+    for (let i=0; i<want && cand.length; i++){
+      // prefer near misses: cells right beside the target
+      const near = cand.filter(q => Math.max(Math.abs(q[0]-p[0]), Math.abs(q[1]-p[1])) === 1);
+      const from = near.length ? near : cand;
+      const c = from[ri(from.length)];
+      cand.splice(cand.indexOf(c), 1);
+      let o = [c[0], c[1], c[0], c[1]];
+      const grown = ri(2) ? [o[0], o[1], Math.min(LIM,o[2]+1), o[3]] : [o[0], o[1], o[2], Math.min(LIM,o[3]+1)];
+      const clear = r => !pts.some(q => inObstacle(q, [r])) && !inObstacle([0,0], [r]);
+      if (ri(2) && clear(grown)) o = grown;
+      if (clear(o)) level.obs.push(o);
+    }
+    const res = solve(level);
+    if (!res || res.opt < 2) continue;
+    level.par = res.opt;
+    return level;
+  }
+  return Object.assign({}, LEVELS[0], { endless:true });
+}
+// Timed Sprint: quick puzzles only (optimal depth 2 or 3).
+function genSprint(rnd){
+  for (;;){ const l = genEndless(rnd); if (l.par >= 2 && l.par <= 3) return l; }
+}
+/*CORE-END*/
+
+// ---------- presentation ----------
+(function(){
+  const $ = id => document.getElementById(id);
+  const INK="#111111", HAIR="#e6e6e6", MUTE="#888888", COBALT="#1d4ed8", VERM="#c2410c", EMERALD="#0f766e", CRIMSON="#dc2626";
+  const SERIF = '"STIX Two Text","EB Garamond","Times New Roman",serif';
+  const MONO = '"JetBrains Mono",ui-monospace,Menlo,monospace';
+  const LETTERS = "ABCDEF";
+  const ROMAN = ["I","II","III","IV","V"];
+  const tag = i => i < NT ? ROMAN[i] : String(i - NT + 1);
+  let hintOn = false, ghost = null;   // ghost = index of the card being hovered or focused
+  let mode = "wd";   // "wd" = with diagrams, "nd" = without diagrams
+  let WARP=520, FADE=380, HOLD=340, BACK=240;
+  let game = "path";   // "path" = Optimal Path, "sprint" = Timed Sprint
+  let attemptHint = false, pathLevel = 0;
+  const canvas = $("board"), ctx = canvas.getContext("2d");
+  let size = 500, dpr = 1;
+
+  let levelIdx = 0, level = null, optimal = 0, endlessCount = 0;
+  let cur = [], history = [], faults = 0, cleared = false;
+  let anim = null, queue = [], raf = 0;
+  let progress = { wd:{}, nd:{} };   // best move count per level, kept separately for each mode
+  try {
+    const saved = JSON.parse(localStorage.getItem("mav-progress-3") || "{}") || {};
+    progress = { wd:saved.wd || {}, nd:saved.nd || {} };
+    if (localStorage.getItem("mav-mode") === "nd") mode = "nd";
+  } catch(e){}
+  const saveProgress = () => { try { localStorage.setItem("mav-progress-3", JSON.stringify(progress)); localStorage.setItem("mav-mode", mode); } catch(e){} };
+
+  const fmt = n => (n < 0 ? "\u2212" + (-n) : "" + n);
+  const matHTML = m => '<span class="mat">' + m.map(x => "<span>"+fmt(x)+"</span>").join("") + "</span>";
+  const cardMatHTML = m => '<span class="mat">' + m.map((x,i) => '<span class="e'+(i%2+1)+'">'+fmt(x)+"</span>").join("") + "</span>";
+  const colHTML = v => '<span class="mat col"><span>'+fmt(v[0])+"</span><span>"+fmt(v[1])+"</span></span>";
+  const pairHTML = vs => '<span class="mat"><span>'+fmt(vs[0][0])+'</span><span class="c2">'+fmt(vs[1][0])+
+                         '</span><span>'+fmt(vs[0][1])+'</span><span class="c2">'+fmt(vs[1][1])+"</span></span>";
+
+  // ----- level navigation -----
+  function buildNav(){
+    const nav = $("nav"); nav.innerHTML = "";
+    for (let i=0; i<=LEVELS.length; i++){
+      const b = document.createElement("button");
+      if (i === NT || i === LEVELS.length){ const sp = document.createElement("span"); sp.className = "sep"; nav.appendChild(sp); }
+      b.textContent = i < LEVELS.length ? tag(i) : "Endless";
+      b.title = i < NT ? "Tutorial "+tag(i)+": "+LEVELS[i].name : i < LEVELS.length ? "Level "+tag(i)+": "+LEVELS[i].name : "Endless mode";
+      b.addEventListener("click", () => { b.blur(); loadLevel(i); });
+      nav.appendChild(b);
+    }
+    paintNav();
+  }
+  function paintNav(){
+    [...$("nav").querySelectorAll("button")].forEach((b, i) => {
+      b.classList.toggle("cur", i === levelIdx);
+      b.classList.remove("done", "best", "nd");
+      if (i >= LEVELS.length) return;
+      const nd = progress.nd[i], wd = progress.wd[i];
+      if (nd != null){ b.classList.add("nd"); if (nd <= solveCache(i)) b.classList.add("best"); }      // check: cleared without diagrams
+      else if (wd != null){ b.classList.add("done"); if (wd <= solveCache(i)) b.classList.add("best"); }
+    });
+    [...$("tiers").children].forEach(b => {
+      b.classList.toggle("on", b.dataset.mode === mode);
+      b.setAttribute("aria-pressed", b.dataset.mode === mode);
+    });
+  }
+  function setMode(m){
+    if (m === mode) return;
+    mode = m; saveProgress();
+    paintNav();
+    if (game === "sprint"){ sprintIdle(null); return; }
+    buildCards(); resetLevel();
+  }
+  const optCache = {};
+  function solveCache(i){ if (!(i in optCache)) optCache[i] = solve(LEVELS[i]).opt; return optCache[i]; }
+
+  function loadLevel(i){
+    levelIdx = i; pathLevel = i;
+    if (i < LEVELS.length){ level = LEVELS[i]; optimal = solveCache(i); }
+    else { level = genEndless(); optimal = level.par; endlessCount++; }
+    $("lvlNum").textContent = i < NT ? "Tutorial \u00b7 Verb "+tag(i)+" of "+ROMAN[NT-1]
+      : i < LEVELS.length ? "Level "+tag(i)+" of "+(LEVELS.length-NT) : "Endless \u00b7 No. "+endlessCount;
+    $("lvlName").textContent = (i < NT ? tag(i)+". " : "") + level.name;
+    $("lvlBlurb").innerHTML = level.blurb;
+    $("optimal").textContent = optimal;
+    buildCards();
+    resetLevel();
+    paintNav();
+  }
+  function resetLevel(){
+    cur = level.v.map(p => p.slice()); history = []; faults = 0; cleared = false; attemptHint = false;
+    anim = null; queue = []; setMsg("");
+    $("overlay").classList.remove("on");
+    refresh();
+  }
+
+  // ----- cards -----
+  function previewSVG(m){
+    const u = 8.5, c = 29, X = x => (c + x*u).toFixed(1), Y = y => (c - y*u).toFixed(1);
+    const e1 = [m[0], m[2]], e2 = [m[1], m[3]], s = [e1[0]+e2[0], e1[1]+e2[1]];
+    const pts = [[0,0], e1, s, e2].map(p => X(p[0])+","+Y(p[1])).join(" ");
+    return '<svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true" style="flex:none">'+
+      '<line x1="2" y1="'+c+'" x2="56" y2="'+c+'" stroke="#e0e0e0"/><line x1="'+c+'" y1="2" x2="'+c+'" y2="56" stroke="#e0e0e0"/>'+
+      '<rect x="'+c+'" y="'+(c-u)+'" width="'+u+'" height="'+u+'" fill="none" stroke="#9a9a9a" stroke-dasharray="2 2"/>'+
+      '<polygon points="'+pts+'" fill="rgba(17,17,17,.10)" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/>'+
+      '<circle cx="'+X(e1[0])+'" cy="'+Y(e1[1])+'" r="2.1" fill="#111"/>'+
+      '<circle cx="'+X(e2[0])+'" cy="'+Y(e2[1])+'" r="2.1" fill="#fff" stroke="#111"/>'+
+      "</svg>";
+  }
+  function buildCards(){
+    const box = $("cards"); box.innerHTML = ""; ghost = null;
+    level.deck.forEach((k, i) => {
+      const m = MATS[k], b = document.createElement("button");
+      const icon = mode === "wd";
+      b.className = icon ? "card" : "card noicon";
+      b.setAttribute("aria-label", "Apply matrix "+LETTERS[i]+": rows "+m[0]+" "+m[1]+", "+m[2]+" "+m[3]);
+      b.innerHTML = '<span class="key">'+(i+1)+'</span><span class="nm">'+LETTERS[i]+"</span>"+
+        '<span class="row">'+cardMatHTML(m)+(icon ? previewSVG(m) : "")+"</span>"+
+        '<span class="det">det = '+fmt(det(m))+"</span>";
+      const setGhost = g => { if (ghost !== g){ ghost = g; if (hintOn && !anim) draw(null); } };
+      b.addEventListener("mouseenter", () => setGhost(i));
+      b.addEventListener("focus", () => setGhost(i));
+      b.addEventListener("mouseleave", () => { if (ghost === i) setGhost(null); });
+      b.addEventListener("blur", () => { if (ghost === i) setGhost(null); });
+      b.addEventListener("click", () => { ghost = null; b.blur(); play(i); });
+      box.appendChild(b);
+    });
+  }
+
+  // ----- moves -----
+  function play(i){
+    if (cleared || i >= level.deck.length) return;
+    if (anim){ if (queue.length < 3) queue.push(i); return; }
+    const m = MATS[level.deck[i]];
+    const to = cur.map(p => apply(m, p));
+    const off = to.some(offPage), hit = to.some(p => inObstacle(p, level.obs));
+    const fault = off || hit;
+    anim = { M:m, from:cur.map(p => p.slice()), to, fault, start:performance.now(), card:i, shaken:false };
+    setMsg("");
+    if (!fault){
+      history.push({ vs:anim.from, card:i });
+      cur = to;
+      if (stateKey(cur) === stateKey(level.t)) cleared = true;
+    } else {
+      anim.why = hit ? "Fault: that lands in a forbidden region." : "Fault: that leaves the page.";
+      queue = [];
+    }
+    refresh(true);
+    tick();
+  }
+  function undo(){
+    if (anim || !history.length || (game === "sprint" && !sprint.running)) return;
+    cur = history.pop().vs; cleared = false;
+    $("overlay").classList.remove("on"); setMsg("");
+    refresh();
+  }
+  function setMsg(text, bad, good){ const el = $("msg"); el.textContent = text; el.classList.toggle("bad", !!bad); el.classList.toggle("good", !!good); }
+
+  function refresh(skipDraw){
+    $("moves").textContent = history.length;
+    $("faults").textContent = faults;
+    $("faults").classList.toggle("bad", faults > 0);
+    [...$("cards").children].forEach(b => b.disabled = cleared);
+    renderStrip();
+    if (!skipDraw) draw(null);
+  }
+
+  function renderStrip(){
+    let P = [1,0,0,1];
+    history.forEach(h => { P = mul(MATS[level.deck[h.card]], P); });
+    let names = history.map(h => LETTERS[h.card]).reverse();
+    if (names.length > 8) names = names.slice(0, 8).concat("\u22ef");
+    const two = level.v.length === 2;
+    const sym = two ? "<span>[<i>v</i><sub>1</sub> <i>v</i><sub>2</sub>]</span>" : "<i>v</i>";
+    const eq = '<span class="eq">=</span>';
+    let h = '<span class="lab">Composition</span>';
+    if (history.length){
+      h += '<span class="prod">'+names.join(" ")+"</span>"+sym+eq+matHTML(P)+(two ? pairHTML(level.v) : colHTML(level.v[0]))+eq;
+    } else h += sym+eq;
+    h += two ? pairHTML(cur) : colHTML(cur[0]);
+    if (!two) h += '<span class="now">v = ('+fmt(cur[0][0])+", "+fmt(cur[0][1])+")</span>";
+    $("strip").innerHTML = h;
+  }
+
+  // ----- animation loop -----
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+  function tick(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(step); }
+  function step(now){
+    if (!anim){ draw(null); return; }
+    const e = now - anim.start, a = anim;
+    let frame;
+    if (e < WARP){
+      const Mt = interp(a.M, ease(Math.max(0, e)/WARP));
+      frame = { Mt, alpha:1, vs:a.from.map(p => apply(Mt, p)), warping:true };
+    } else if (!a.fault){
+      const f = (e - WARP)/FADE;
+      if (f >= 1){ finish(); return; }
+      frame = { Mt:a.M, alpha:1-f, vs:a.to };
+    } else {
+      if (!a.shaken){
+        a.shaken = true; faults++;
+        const w = $("boardWrap"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+        const c = $("cards").children[a.card];
+        if (c){ c.classList.add("fault"); setTimeout(() => c.classList.remove("fault"), HOLD+BACK); }
+        setMsg(a.why, true);
+        $("faults").textContent = faults; $("faults").classList.add("bad");
+      }
+      const h = e - WARP;
+      if (h < HOLD) frame = { Mt:a.M, alpha:1, vs:a.to, red:true, warping:true };
+      else {
+        const f = (h - HOLD)/BACK;
+        if (f >= 1){ finish(); return; }
+        const g = ease(f);
+        frame = { Mt:a.M, alpha:1-f, red:true, warping:true,
+                  vs:a.to.map((p,i) => [p[0]+(a.from[i][0]-p[0])*g, p[1]+(a.from[i][1]-p[1])*g]) };
+      }
+    }
+    draw(frame);
+    raf = requestAnimationFrame(step);
+  }
+  function finish(){
+    anim = null;
+    draw(null);
+    if (cleared){ queue = []; if (game === "sprint") sprintCleared(); else showClear(); return; }
+    if (queue.length) play(queue.shift());
+  }
+
+  function showClear(){
+    const n = history.length, best = n <= optimal, clean = mode === "nd" && !attemptHint;
+    if (levelIdx < LEVELS.length){
+      const book = progress[clean ? "nd" : "wd"];   // "nd" holds clean clears: no diagrams, no hints
+      if (book[levelIdx] == null || n < book[levelIdx]){ book[levelIdx] = n; saveProgress(); }
+      paintNav();
+    }
+    const title = levelIdx < NT ? "Verb "+tag(levelIdx)+" learned" : levelIdx < LEVELS.length ? "Level "+tag(levelIdx)+" cleared" : "Puzzle cleared";
+    const last = levelIdx === LEVELS.length - 1;
+    $("overlay").innerHTML = '<div class="ov"><div class="num">Q.E.D. \u220e</div><h3>'+title+"</h3>"+
+      '<div class="res">'+n+(n===1?" move":" moves")+" \u00b7 optimal "+optimal+(faults ? " \u00b7 "+faults+(faults===1?" fault":" faults") : "")+"</div>"+
+      "<div>"+(best ? '<div class="badge">\u2605 Optimal</div>' : '<div class="badge no">'+(n-optimal)+" over optimal</div>")+
+      (clean ? '<div class="badge">\u2713 No diagrams, no hints</div>' : "")+"</div>"+
+      '<div class="ctl"><button class="btn" id="ovReplay">Replay<kbd>R</kbd></button>'+
+      '<button class="btn" id="ovNext">'+(levelIdx >= LEVELS.length ? "Next puzzle" : last ? "Endless mode" : levelIdx === NT-1 ? "Begin puzzles" : levelIdx < NT ? "Next verb" : "Next level")+"<kbd>Enter</kbd></button></div></div>";
+    $("overlay").classList.add("on");
+    $("ovReplay").addEventListener("click", resetLevel);
+    $("ovNext").addEventListener("click", nextLevel);
+  }
+  function nextLevel(){ loadLevel(Math.min(levelIdx + 1, LEVELS.length)); }
+
+  // ----- timed sprint -----
+  const sprint = { dur:60, running:false, deadline:0, cleared:0, optimal:0, streak:0, bestStreak:0, n:0, timer:0 };
+  let sprintBest = {};   // personal bests, keyed by diagram tier + clock, e.g. "nd60"
+  try { sprintBest = JSON.parse(localStorage.getItem("mav-sprint") || "{}") || {}; } catch(e){}
+  const bestKey = d => mode + (d || sprint.dur);
+
+  function setGame(g){
+    if (g === game) return;
+    clearInterval(sprint.timer); sprint.running = false;
+    cancelAnimationFrame(raf); anim = null; queue = [];
+    game = g;
+    const sp = g === "sprint";
+    WARP = sp ? 300 : 520; FADE = sp ? 170 : 380; HOLD = sp ? 220 : 340; BACK = sp ? 160 : 240;
+    $("nav").hidden = sp; $("sprintInfo").hidden = !sp; $("sprintStats").hidden = !sp;
+    $("hint").disabled = sp;
+    [...$("games").children].forEach(b => { b.classList.toggle("on", b.dataset.game === g); b.setAttribute("aria-pressed", b.dataset.game === g); });
+    if (sp) sprintIdle(null); else loadLevel(pathLevel);
+  }
+  function paintSprint(){
+    const rem = sprint.running ? Math.max(0, (sprint.deadline - performance.now())/1000) : (sprint.ended ? 0 : sprint.dur);
+    const t = $("spTime");
+    t.textContent = sprint.running && rem < 10 ? rem.toFixed(1) : Math.ceil(rem);
+    t.classList.toggle("low", sprint.running && rem < 10);
+    $("spCleared").textContent = sprint.cleared;
+    $("spOptimal").textContent = sprint.optimal;
+    $("spStreak").textContent = sprint.streak;
+    const b = d => { const x = sprintBest[bestKey(d)]; return d+"s: "+(x ? x.cleared : "\u2013"); };
+    $("sprintInfo").textContent = "Personal best ("+(mode === "wd" ? "with" : "without")+" diagrams)  \u00b7  "+b(60)+"  \u00b7  "+b(120);
+  }
+  // waiting to start (result = null) or showing the result of a finished run
+  function sprintIdle(result){
+    clearInterval(sprint.timer); sprint.running = false; sprint.ended = !!result;
+    cancelAnimationFrame(raf); anim = null; queue = [];
+    if (!result){
+      Object.assign(sprint, { cleared:0, optimal:0, streak:0, bestStreak:0, n:0 });
+      level = { name:"Timed Sprint", blurb:"", v:[[2,1]], t:[], deck:[], obs:[] };
+      optimal = 0; cur = [[2,1]]; history = []; faults = 0;
+      buildCards();
+      $("lvlNum").textContent = "Timed Sprint";
+      $("lvlName").textContent = "Against the clock";
+      $("lvlBlurb").innerHTML = "Clear as many targets as you can. Every optimal clear adds 3 seconds. Hints are off.";
+      $("optimal").textContent = "\u2013";
+    }
+    cleared = true; setMsg("");
+    refresh(); paintSprint();
+    const best = sprintBest[bestKey()];
+    $("overlay").innerHTML = '<div class="ov"><div class="num">'+(result ? "Time \u00b7 "+result.dur+" s sprint" : "Timed Sprint")+"</div>"+
+      "<h3>"+(result ? result.cleared+(result.cleared === 1 ? " target cleared" : " targets cleared") : "Ready?")+"</h3>"+
+      '<div class="res">'+(result ? result.optimal+" optimal \u00b7 best streak "+result.streak
+                                  : "Short puzzles, back to back. Each optimal clear adds 3 s.")+"</div>"+
+      (result && result.pb ? '<div><div class="badge">\u2605 Personal best</div></div>' : "")+
+      '<div><div class="seg" id="clock"><button data-d="60">60s</button><button data-d="120">120s</button></div></div>'+
+      '<div class="best">'+(best ? "Best at "+sprint.dur+"s: "+best.cleared+" cleared \u00b7 "+best.optimal+" optimal \u00b7 streak "+best.streak
+                                 : "No best yet at "+sprint.dur+"s")+"</div>"+
+      '<div class="ctl"><button class="btn" id="spGo">'+(result ? "Again" : "Start")+"<kbd>Enter</kbd></button></div></div>";
+    $("overlay").classList.add("on");
+    [...$("clock").children].forEach(b => {
+      b.classList.toggle("on", +b.dataset.d === sprint.dur);
+      b.addEventListener("click", () => { sprint.dur = +b.dataset.d; sprintIdle(result); });
+    });
+    $("spGo").addEventListener("click", sprintStart);
+  }
+  function sprintStart(){
+    Object.assign(sprint, { running:true, ended:false, cleared:0, optimal:0, streak:0, bestStreak:0, n:0 });
+    sprint.deadline = performance.now() + sprint.dur*1000;
+    sprintNext();
+    clearInterval(sprint.timer);
+    sprint.timer = setInterval(() => { if (performance.now() >= sprint.deadline) sprintEnd(); else paintSprint(); }, 100);
+    paintSprint();
+  }
+  function sprintNext(){
+    level = genSprint(); optimal = level.par; sprint.n++;
+    $("lvlNum").textContent = "Timed Sprint \u00b7 "+sprint.dur+" s";
+    $("lvlName").textContent = "Target No. "+sprint.n;
+    $("lvlBlurb").innerHTML = "Clear as many targets as you can. Every optimal clear adds 3 seconds.";
+    $("optimal").textContent = optimal;
+    buildCards(); resetLevel();
+  }
+  function sprintCleared(){
+    if (!sprint.running) return;
+    sprint.cleared++;
+    const opt = history.length <= optimal;
+    if (opt){ sprint.optimal++; sprint.streak++; sprint.deadline += 3000; sprint.bestStreak = Math.max(sprint.bestStreak, sprint.streak); }
+    else sprint.streak = 0;
+    sprintNext();
+    setMsg(opt ? "Optimal: +3 s" : "Cleared, "+"not optimal: streak reset.", false, opt);
+    paintSprint();
+  }
+  function sprintEnd(){
+    const k = bestKey(), old = sprintBest[k] || { cleared:0, optimal:0, streak:0 };
+    const result = { dur:sprint.dur, cleared:sprint.cleared, optimal:sprint.optimal, streak:sprint.bestStreak, pb:sprint.cleared > old.cleared };
+    sprintBest[k] = { cleared:Math.max(old.cleared, result.cleared), optimal:Math.max(old.optimal, result.optimal), streak:Math.max(old.streak, result.streak) };
+    try { localStorage.setItem("mav-sprint", JSON.stringify(sprintBest)); } catch(e){}
+    sprintIdle(result);
+  }
+
+  // ----- drawing -----
+  function resize(){
+    const availH = window.innerHeight - 224, availW = window.innerWidth - 420 - 30 - 52;
+    size = Math.max(300, Math.min(580, Math.floor(Math.min(availH, availW))));
+    dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.style.width = canvas.style.height = size + "px";
+    canvas.width = canvas.height = Math.round(size * dpr);
+    $("strip").style.width = (size + 2) + "px";
+    if (!anim) draw(null);
+  }
+
+  function draw(frame){
+    if (!level) return;
+    const u = size/11.3, c = size/2;
+    const X = x => c + x*u, Y = y => c - y*u;
+    const crisp = v => Math.round(v) + .5;
+    const vs = frame ? frame.vs : cur;
+    const two = level.v.length === 2;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,size,size);
+    ctx.lineCap = "butt"; ctx.lineJoin = "miter"; ctx.setLineDash([]);
+
+    // static reference grid
+    ctx.strokeStyle = HAIR; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k=-LIM; k<=LIM; k++){
+      ctx.moveTo(crisp(X(k)), 0); ctx.lineTo(crisp(X(k)), size);
+      ctx.moveTo(0, crisp(Y(k))); ctx.lineTo(size, crisp(Y(k)));
+    }
+    ctx.stroke();
+
+    // warped (active) grid
+    if (frame && frame.alpha > 0){
+      const M = frame.Mt, R = 18;
+      const P = (x,y) => [X(M[0]*x+M[1]*y), Y(M[2]*x+M[3]*y)];
+      const seg = (p,q) => { ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); };
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(17,17,17,"+(0.30*frame.alpha).toFixed(3)+")";
+      ctx.beginPath();
+      for (let k=-R; k<=R; k++){ if (!k) continue; seg(P(k,-R), P(k,R)); seg(P(-R,k), P(R,k)); }
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(17,17,17,"+(0.62*frame.alpha).toFixed(3)+")";
+      ctx.lineWidth = 1.4; ctx.beginPath();
+      seg(P(0,-R), P(0,R)); seg(P(-R,0), P(R,0));
+      ctx.stroke();
+    }
+
+    // forbidden regions: hatched crimson
+    for (const o of level.obs){
+      const x0 = crisp(X(o[0]-.42)), x1 = crisp(X(o[2]+.42)), y0 = crisp(Y(o[3]+.42)), y1 = crisp(Y(o[1]-.42));
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, y0, x1-x0, y1-y0); ctx.clip();
+      ctx.fillStyle = "rgba(255,255,255,.82)"; ctx.fillRect(x0, y0, x1-x0, y1-y0);
+      ctx.fillStyle = "rgba(220,38,38,.05)"; ctx.fillRect(x0, y0, x1-x0, y1-y0);
+      ctx.strokeStyle = CRIMSON; ctx.lineWidth = 1; ctx.beginPath();
+      const span = (x1-x0) + (y1-y0);
+      for (let d=-(y1-y0); d<span; d+=7){ ctx.moveTo(x0+d, y1); ctx.lineTo(x0+d+(y1-y0), y0); }
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = CRIMSON; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, x1-x0, y1-y0);
+    }
+
+    // axes, ticks, labels
+    ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(0, crisp(c)); ctx.lineTo(size, crisp(c));
+    ctx.moveTo(crisp(c), 0); ctx.lineTo(crisp(c), size);
+    for (let k=-LIM; k<=LIM; k++){
+      if (!k) continue;
+      ctx.moveTo(crisp(X(k)), crisp(c)-3); ctx.lineTo(crisp(X(k)), crisp(c)+3);
+      ctx.moveTo(crisp(c)-3, crisp(Y(k))); ctx.lineTo(crisp(c)+3, crisp(Y(k)));
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#666"; ctx.font = "9.5px "+MONO;
+    for (let k=-LIM; k<=LIM; k++){
+      if (!k) continue;
+      ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(fmt(k), X(k), c+6);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(fmt(k), c-7, Y(k));
+    }
+    ctx.fillStyle = INK; ctx.font = "italic 14px "+SERIF;
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("x", size-5, c-5);
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("y", c+7, 3);
+
+    // unit basis vectors ride the morph: e1 lands on column 1, e2 on column 2
+    if (frame && frame.alpha > 0){
+      const M = frame.Mt;
+      ctx.globalAlpha = Math.min(1, frame.alpha*1.6);
+      arrow(X(0), Y(0), X(M[1]), Y(M[3]), VERM, 1.8, "e", "2");
+      arrow(X(0), Y(0), X(M[0]), Y(M[2]), COBALT, 1.8, "e", "1");
+      ctx.globalAlpha = 1;
+    }
+
+    // two-vector levels: spanned parallelogram and dashed target parallelogram
+    if (two){
+      const para = (a,b) => { ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(a[0]),Y(a[1]));
+        ctx.lineTo(X(a[0]+b[0]),Y(a[1]+b[1])); ctx.lineTo(X(b[0]),Y(b[1])); ctx.closePath(); };
+      para(vs[0], vs[1]);
+      ctx.fillStyle = "rgba(17,17,17,.075)"; ctx.fill();
+      ctx.strokeStyle = "#bdbdbd"; ctx.lineWidth = 1; ctx.stroke();
+      para(level.t[0], level.t[1]);
+      ctx.setLineDash([5,4]); ctx.strokeStyle = EMERALD; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // targets
+    level.t.forEach((t, i) => {
+      const x = X(t[0]), y = Y(t[1]);
+      ctx.strokeStyle = EMERALD; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 7); ctx.stroke();
+      ctx.fillStyle = two ? (i ? COBALT : INK) : EMERALD;
+      ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.fill();
+      if (two){
+        ctx.fillStyle = EMERALD; ctx.font = "italic 14px "+SERIF; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        ctx.fillText("t", x+10, y-9);
+        ctx.font = "10px "+SERIF; ctx.fillText(String(i+1), x+15.5, y-6);
+      }
+    });
+
+    // breadcrumb trails
+    const trailN = (frame && frame.warping && anim && !anim.fault) ? history.length-1 : history.length;
+    for (let j=0; j<vs.length; j++){
+      const pts = [];
+      for (let k=0; k<trailN; k++) pts.push(history[k].vs[j]);
+      if (!pts.length) continue;
+      ctx.strokeStyle = MUTE; ctx.lineWidth = 1; ctx.setLineDash([1.5, 3.5]);
+      ctx.beginPath();
+      pts.concat([vs[j]]).forEach((p, k) => k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])));
+      ctx.stroke(); ctx.setLineDash([]);
+      for (const p of pts){
+        ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 3, 0, 7);
+        ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = MUTE; ctx.stroke();
+      }
+    }
+
+    // hint mode: dashed ghost of where the hovered card would send the vector(s)
+    if (hintOn && game === "path" && ghost != null && !frame && !cleared && ghost < level.deck.length){
+      attemptHint = true;
+      const gm = MATS[level.deck[ghost]];
+      const land = cur.map(p => apply(gm, p));
+      const hazard = land.some(p => offPage(p) || inObstacle(p, level.obs));
+      land.forEach((p, j) => {
+        const col = hazard ? CRIMSON : (j ? COBALT : INK);
+        const onTarget = !hazard && p[0] === level.t[j][0] && p[1] === level.t[j][1];
+        const gx = X(p[0]), gy = Y(p[1]);
+        ctx.globalAlpha = hazard ? .95 : .7;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.setLineDash([5,4]);
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(gx, gy); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(gx, gy, onTarget ? 7.5 : 6, 0, 7);
+        ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.strokeStyle = onTarget ? EMERALD : col; ctx.lineWidth = onTarget ? 2.4 : 1.4; ctx.stroke();
+      });
+    }
+
+    // vectors (draw v2 first so v1's ink sits on top)
+    for (let j=vs.length-1; j>=0; j--){
+      const col = frame && frame.red ? CRIMSON : (j ? COBALT : INK);
+      arrow(X(0), Y(0), X(vs[j][0]), Y(vs[j][1]), col, j ? 2 : 2.4, "v", two ? String(j+1) : "");
+    }
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X(0), Y(0), 2.2, 0, 7); ctx.fill();
+  }
+
+  function arrow(x0, y0, x1, y1, color, w, label, sub){
+    const dx = x1-x0, dy = y1-y0, len = Math.hypot(dx, dy);
+    ctx.fillStyle = color; ctx.strokeStyle = color;
+    if (len < 6){
+      ctx.beginPath(); ctx.arc(x1, y1, 4, 0, 7); ctx.fill();
+    } else {
+      const ux = dx/len, uy = dy/len, hl = Math.min(13, len*.6), hw = hl*.36;
+      ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1-ux*hl*.9, y1-uy*hl*.9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1);
+      ctx.lineTo(x1-ux*hl-uy*hw, y1-uy*hl+ux*hw); ctx.lineTo(x1-ux*hl+uy*hw, y1-uy*hl-ux*hw);
+      ctx.closePath(); ctx.fill();
+    }
+    const ux = len < 6 ? .7 : dx/len, uy = len < 6 ? -.7 : dy/len;
+    const lx = x1 + ux*13 - uy*9, ly = y1 + uy*13 + ux*9;
+    ctx.font = "italic 600 16px "+SERIF; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineJoin = "round";
+    ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+    if (sub){ ctx.font = "600 10.5px "+SERIF; ctx.strokeText(sub, lx+8, ly+5); ctx.fillText(sub, lx+8, ly+5); }
+    ctx.lineJoin = "miter";
+  }
+
+  // ----- input -----
+  $("undo").addEventListener("click", e => { e.currentTarget.blur(); undo(); });
+  [...$("tiers").children].forEach(b => b.addEventListener("click", () => { b.blur(); setMode(b.dataset.mode); }));
+  $("hint").addEventListener("click", e => {
+    hintOn = !hintOn;
+    const b = e.currentTarget;
+    b.textContent = "Hint: " + (hintOn ? "on" : "off");
+    b.classList.toggle("on", hintOn); b.setAttribute("aria-pressed", hintOn); b.blur();
+    if (!anim) draw(null);
+  });
+  const userReset = () => { if (game === "sprint" && !sprint.running) return; resetLevel(); };
+  $("reset").addEventListener("click", e => { e.currentTarget.blur(); userReset(); });
+  [...$("games").children].forEach(b => b.addEventListener("click", () => { b.blur(); setGame(b.dataset.game); }));
+  window.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k >= "1" && k <= "6"){ play(+k - 1); e.preventDefault(); }
+    else if (k === "z" || k === "Z"){ undo(); e.preventDefault(); }
+    else if (k === "r" || k === "R"){ userReset(); e.preventDefault(); }
+    else if (k === "Enter" || k === " "){
+      if (game === "sprint"){ if (!sprint.running) sprintStart(); }
+      else if (cleared && !anim) nextLevel();
+      e.preventDefault();
+    }
+  });
+  window.addEventListener("resize", resize);
+
+  buildNav();
+  resize();
+  let first = 0;
+  while (first < LEVELS.length - 1 && progress[mode][first] != null) first++;
+  loadLevel(first);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!anim) draw(null); });
+})();
+</script>
+</body>
+</html>
