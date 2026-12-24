@@ -5,14 +5,6 @@ window.RUNNING_DATA = {
 
   upcoming: [
     {
-      distance: "26.2M",
-      race: "California International Marathon",
-      location: "Sacramento, CA",
-      date: "2026-12-06",
-      notes: "PAUSATF race with West Valley Track Club",
-      url: "https://runsra.org/california-international-marathon/"
-    },
-    {
       distance: "13.1M",
       race: "USA Women's Half Marathon",
       location: "Islamorada, FL",
@@ -74,6 +66,26 @@ window.RUNNING_DATA = {
   raceResults: [
 
     // ===== 2026 =====
+    {
+      year: 2026,
+      distance: "4.46M leg in relay",
+      time: "31:51",
+      race: "Christmas Relays",
+      location: "San Francisco, CA",
+      date: "2026-12-20",
+      url: "https://results.svetiming.com/West-Valley-TC/events/2026/christmas-relays/263/entrant?share=1",
+      notes: "PAUSATF race with West Valley Track Club",
+    },
+    {
+      year: 2026,
+      distance: "26.2M",
+      time: "3:30:01",
+      race: "California International Marathon",
+      location: "Sacramento, CA",
+      date: "2026-12-06",
+      url: "https://myrace.ai/athletes/cim-2026/3359",
+      notes: "PAUSATF race with West Valley Track Club",
+    },
     {
       year: 2026,
       distance: "26.2M",
