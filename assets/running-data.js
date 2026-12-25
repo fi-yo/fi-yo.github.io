@@ -25,6 +25,13 @@ window.RUNNING_DATA = {
       location: "New York, NY",
       date: "2027-11-07",
       url: "https://www.nyrr.org/tcsnycmarathon"
+    },
+    {
+      distance: "26.2M",
+      race: "California International Marathon",
+      location: "Sacramento, CA",
+      date: "2027-12-05",
+      url: "https://runsra.org/california-international-marathon/"
     }
   ],
 
