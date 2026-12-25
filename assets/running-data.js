@@ -31,6 +31,7 @@ window.RUNNING_DATA = {
       race: "California International Marathon",
       location: "Sacramento, CA",
       date: "2027-12-05",
+      notes: "PAUSATF race with West Valley Track Club",
       url: "https://runsra.org/california-international-marathon/"
     }
   ],
